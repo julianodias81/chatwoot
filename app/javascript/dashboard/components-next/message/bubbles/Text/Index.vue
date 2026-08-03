@@ -55,7 +55,9 @@ const agentName = computed(() => {
   if (resolvedType?.toLowerCase() !== SENDER_TYPES.USER.toLowerCase())
     return '';
 
-  return sender.value?.name ?? '';
+  // availableName resolves to the agent's display name, falling back to the
+  // full name when no display name is set
+  return sender.value?.availableName || sender.value?.name || '';
 });
 
 const handleSeeOriginal = () => {

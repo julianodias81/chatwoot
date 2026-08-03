@@ -21,6 +21,7 @@ export default {
   },
   props: {
     message: { type: String, default: null },
+    agentName: { type: String, default: '' },
     contentType: { type: String, default: null },
     messageType: { type: Number, default: null },
     messageId: { type: Number, default: null },
@@ -97,6 +98,9 @@ export default {
       "
       class="chat-bubble agent bg-n-background dark:bg-n-solid-3 text-n-slate-12"
     >
+      <span v-if="agentName" class="block font-semibold mb-1">
+        {{ agentName }}
+      </span>
       <div
         v-dompurify-html="formatMessage(message, false)"
         class="message-content text-n-slate-12"

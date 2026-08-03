@@ -67,6 +67,14 @@ export default {
       const { content_type: type = '' } = this.message;
       return type;
     },
+    // display name shown inside the bubble; human agents only, so bot and
+    // system messages never render a name header
+    humanAgentName() {
+      if (this.message.sender?.type?.toLowerCase() === 'user') {
+        return this.message.sender.available_name || this.message.sender.name;
+      }
+      return '';
+    },
     agentName() {
       if (this.message.sender) {
         return this.message.sender.available_name || this.message.sender.name;
@@ -198,6 +206,7 @@ export default {
           >
             <AgentMessageBubble
               v-if="shouldDisplayAgentMessage"
+              :agent-name="humanAgentName"
               :content-type="contentType"
               :message-content-attributes="messageContentAttributes"
               :message-id="message.id"
