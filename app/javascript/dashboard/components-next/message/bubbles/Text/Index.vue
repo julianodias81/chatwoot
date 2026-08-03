@@ -72,7 +72,9 @@ const handleSeeOriginal = () => {
         {{ $t('CONVERSATION.NO_CONTENT') }}
       </span>
       <div v-if="agentName || renderContent" class="flex flex-col gap-1">
-        <span v-if="agentName" class="font-semibold">{{ agentName }}</span>
+        <span v-if="agentName" class="text-xs font-semibold">{{
+          agentName
+        }}</span>
         <FormattedContent v-if="renderContent" :content="renderContent" />
       </div>
       <TranslationToggle

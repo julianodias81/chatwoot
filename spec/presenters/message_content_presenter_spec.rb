@@ -53,6 +53,48 @@ RSpec.describe MessageContentPresenter do
         end
       end
     end
+
+    context 'when inbox is whatsapp' do
+      let(:content_type) { 'text' }
+      let(:content) { 'Hello there' }
+      let(:whatsapp_channel) { create(:channel_whatsapp, sync_templates: false, validate_provider_config: false) }
+      let(:conversation) { create(:conversation, inbox: whatsapp_channel.inbox) }
+
+      context 'when sender is a human agent' do
+        let(:agent) { create(:user, display_name: 'JJD - Juliano Dias') }
+        let(:message) { create(:message, conversation: conversation, content_type: content_type, content: content, sender: agent) }
+
+        it 'prepends the agent display name in bold' do
+          expect(presenter.outgoing_content).to eq("*JJD - Juliano Dias*\nHello there")
+        end
+      end
+
+      context 'when sender has no display name set' do
+        let(:agent) { create(:user, name: 'Juliano Dias', display_name: '') }
+        let(:message) { create(:message, conversation: conversation, content_type: content_type, content: content, sender: agent) }
+
+        it 'falls back to the full name' do
+          expect(presenter.outgoing_content).to eq("*Juliano Dias*\nHello there")
+        end
+      end
+
+      context 'when sender is a bot' do
+        let(:agent_bot) { create(:agent_bot) }
+        let(:message) { create(:message, conversation: conversation, content_type: content_type, content: content, sender: agent_bot) }
+
+        it 'does not prepend a name' do
+          expect(presenter.outgoing_content).to eq('Hello there')
+        end
+      end
+
+      context 'when message has no sender' do
+        let(:message) { create(:message, conversation: conversation, content_type: content_type, content: content, sender: nil) }
+
+        it 'does not prepend a name' do
+          expect(presenter.outgoing_content).to eq('Hello there')
+        end
+      end
+    end
   end
 
   describe '#webhook_content' do

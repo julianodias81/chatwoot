@@ -1,10 +1,12 @@
 class MessageContentPresenter < SimpleDelegator
   def outgoing_content
-    Messages::MarkdownRendererService.new(
+    rendered_content = Messages::MarkdownRendererService.new(
       content_with_survey_link,
       conversation.inbox.channel_type,
       conversation.inbox.channel
     ).render
+
+    "#{whatsapp_agent_name_prefix}#{rendered_content}"
   end
 
   def webhook_content
@@ -12,6 +14,16 @@ class MessageContentPresenter < SimpleDelegator
   end
 
   private
+
+  # WhatsApp renders messages inside its own client, so the only way to show
+  # who's replying is to put the agent's display name in the message body
+  # itself, bold via WhatsApp's `*text*` markdown.
+  def whatsapp_agent_name_prefix
+    return '' unless conversation.inbox.channel_type == 'Channel::Whatsapp'
+    return '' unless sender.is_a?(User)
+
+    "*#{sender.available_name}*\n"
+  end
 
   def content_with_survey_link
     if should_append_survey_link?
